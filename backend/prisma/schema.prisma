@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ENGINEER
+  VIEWER
+}
+
+enum SubscriptionPlan {
+  FREE_TRIAL
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+model User {
+  id                   String             @id @default(uuid())
+  fullName             String
+  email                String             @unique
+  passwordHash         String
+  role                 Role               @default(VIEWER)
+  subscriptionPlan     SubscriptionPlan   @default(FREE_TRIAL)
+  subscriptionExpiry   DateTime
+  isActive             Boolean            @default(true)
+  createdAt            DateTime           @default(now())
+
+  projects             Project[]
+  logs                 LoginLog[]
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  type        String
+  description String
+  creatorId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator User @relation(fields: [creatorId], references: [id])
+}
+
+model LoginLog {
+  id          String   @id @default(uuid())
+  userId      String
+  ipAddress   String
+  device      String
+  loginTime   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
